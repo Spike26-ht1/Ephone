@@ -1,0 +1,247 @@
+#include "PhoneUi.hpp"
+
+#include "PhoneCore.hpp"
+
+#include <pl/ModMenu.hpp>
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <string>
+#include <vector>
+
+namespace ephone::phone::ui {
+namespace {
+
+constexpr std::string_view kModuleId{"ephone.Phone"};
+constexpr int kMotionActionMask = 0xFF;
+constexpr int kMotionActionUp = 1;
+constexpr int kAndroidKeyBack = 4;
+constexpr int kAndroidKeyEscape = 111;
+
+struct AppInfo {
+    App app;
+    const char* title;
+    const char* subtitle;
+    const char* glyph;
+    std::uint32_t accent;
+    const char* emptyTitle;
+    const char* emptyBody;
+};
+
+constexpr std::array<AppInfo, 6> kApps{{
+    {App::Contacts, "Contacts", "People you know", "C", 0xFF53B7A5,
+     "No contacts yet", "Contacts will appear here when the Ephone account service is connected."},
+    {App::Messages, "Messages", "Private conversations", "M", 0xFF629BE8,
+     "No conversations", "Your messages will appear here after the messaging service is connected."},
+    {App::Calls, "Calls", "Voice communication", "P", 0xFF62BA7A,
+     "Calling is not connected", "Voice calls require the Ephone signalling and voice services."},
+    {App::Social, "Social", "Community feed", "S", 0xFFB27AE5,
+     "Your feed is empty", "Posts and reactions will appear here after account services are implemented."},
+    {App::Gallery, "Gallery", "Shared media", "G", 0xFFE3A45E,
+     "No shared media", "Media sharing and local gallery storage are not connected yet."},
+    {App::Settings, "Settings", "Phone preferences", "T", 0xFF8A9AAE,
+     "Phone settings", "Appearance, privacy and notification controls will be added here."},
+}};
+
+struct Rect {
+    float x;
+    float y;
+    float w;
+    float h;
+};
+
+struct Layout {
+    float width{};
+    float height{};
+    float margin{};
+    float headerBottom{};
+    float tileHeight{};
+    int columns{};
+    std::array<Rect, 6> tiles{};
+    Rect back{};
+    Rect home{};
+};
+
+Layout makeLayout(float width, float height) {
+    Layout layout{};
+    layout.width = width;
+    layout.height = height;
+    layout.margin = std::clamp(std::min(width, height) * 0.045f, 14.0f, 34.0f);
+    layout.headerBottom = std::max(92.0f, height * 0.22f);
+    layout.columns = width > height * 1.12f ? 3 : 2;
+
+    const float gap = std::clamp(layout.margin * 0.55f, 10.0f, 22.0f);
+    const float availableWidth = width - 2.0f * layout.margin - gap * (layout.columns - 1);
+    const float tileWidth = std::max(1.0f, availableWidth / layout.columns);
+    layout.tileHeight = std::clamp(height * (layout.columns == 3 ? 0.19f : 0.145f), 66.0f, 124.0f);
+    const float startY = layout.headerBottom + layout.margin * 0.55f;
+
+    for (std::size_t i = 0; i < layout.tiles.size(); ++i) {
+        const int row = static_cast<int>(i) / layout.columns;
+        const int column = static_cast<int>(i) % layout.columns;
+        layout.tiles[i] = {
+            layout.margin + column * (tileWidth + gap),
+            startY + row * (layout.tileHeight + gap),
+            tileWidth,
+            layout.tileHeight
+        };
+    }
+
+    layout.back = {layout.margin, layout.margin + 12.0f, 58.0f, 42.0f};
+    layout.home = {width * 0.5f - 42.0f, height - layout.margin - 34.0f, 84.0f, 30.0f};
+    return layout;
+}
+
+void addRect(std::vector<pl::modmenu::DrawCommand>& out, Rect rect,
+             std::uint32_t color, bool outline = false, float thickness = 1.0f) {
+    pl::modmenu::DrawCommand command{};
+    command.type = outline ? pl::modmenu::DrawCommandType::Rect
+                           : pl::modmenu::DrawCommandType::RectFilled;
+    command.x = rect.x;
+    command.y = rect.y;
+    command.w = rect.w;
+    command.h = rect.h;
+    command.color = color;
+    command.size = thickness;
+    out.push_back(std::move(command));
+}
+
+void addText(std::vector<pl::modmenu::DrawCommand>& out, float x, float y,
+             std::string value, float size, std::uint32_t color) {
+    pl::modmenu::DrawCommand command{};
+    command.type = pl::modmenu::DrawCommandType::Text;
+    command.x = x;
+    command.y = y;
+    command.color = color;
+    command.size = size;
+    command.text = std::move(value);
+    out.push_back(std::move(command));
+}
+
+const AppInfo* findApp(App app) {
+    const auto it = std::find_if(kApps.begin(), kApps.end(),
+        [app](const AppInfo& entry) { return entry.app == app; });
+    return it == kApps.end() ? nullptr : &*it;
+}
+
+} // namespace
+
+void render() {
+    const auto snapshot = Core::instance().snapshot();
+    std::vector<pl::modmenu::DrawCommand> commands;
+
+    if (snapshot.state == State::Hidden) {
+        pl::modmenu::submitDrawCommands(kModuleId, commands);
+        return;
+    }
+
+    const auto surface = pl::modmenu::getHudSurfaceSize();
+    if (!std::isfinite(surface.width) || !std::isfinite(surface.height) ||
+        surface.width <= 0.0f || surface.height <= 0.0f) {
+        pl::modmenu::submitDrawCommands(kModuleId, commands);
+        return;
+    }
+
+    const auto layout = makeLayout(surface.width, surface.height);
+    commands.reserve(48);
+
+    addRect(commands, {0.0f, 0.0f, layout.width, layout.height}, 0xF20C111B);
+    addRect(commands, {0.0f, 0.0f, layout.width, layout.height * 0.145f}, 0xFF111A28);
+    addText(commands, layout.margin, layout.margin + 8.0f, "EPHONE", 15.0f, 0xFF83C9FF);
+    addText(commands, layout.margin, layout.margin + 34.0f, "Connected to your world", 10.0f, 0xFF9BAFC5);
+
+    if (snapshot.app == App::Home) {
+        addText(commands, layout.margin, layout.headerBottom - 6.0f, "Your apps", 23.0f, 0xFFF3F6FA);
+        addText(commands, layout.margin, layout.headerBottom + 15.0f, "Choose an application", 11.0f, 0xFF9BAFC5);
+
+        for (std::size_t i = 0; i < kApps.size(); ++i) {
+            const auto& app = kApps[i];
+            const auto rect = layout.tiles[i];
+            addRect(commands, rect, 0xFF1C2736);
+            addRect(commands, {rect.x, rect.y, 4.0f, rect.h}, app.accent);
+            addRect(commands, {rect.x + 15.0f, rect.y + 13.0f, 38.0f, 38.0f}, app.accent);
+            addText(commands, rect.x + 28.0f, rect.y + 39.0f, app.glyph, 18.0f, 0xFFFFFFFF);
+            addText(commands, rect.x + 64.0f, rect.y + 29.0f, app.title, 14.0f, 0xFFF3F6FA);
+            addText(commands, rect.x + 64.0f, rect.y + 48.0f, app.subtitle, 9.0f, 0xFF9BAFC5);
+        }
+
+        addText(commands, layout.margin, layout.height - layout.margin - 8.0f,
+                "LOCAL PHONE PREVIEW  |  SERVICES NOT CONNECTED", 9.0f, 0xFF74869B);
+    } else {
+        const auto* app = findApp(snapshot.app);
+        if (!app) {
+            Core::instance().navigate(App::Home);
+            pl::modmenu::submitDrawCommands(kModuleId, commands);
+            return;
+        }
+
+        addRect(commands, layout.back, 0xFF26364A);
+        addText(commands, layout.back.x + 17.0f, layout.back.y + 27.0f, "<", 22.0f, 0xFFFFFFFF);
+        addText(commands, layout.back.x + layout.back.w + 12.0f,
+                layout.back.y + 16.0f, app->title, 21.0f, 0xFFF3F6FA);
+        addText(commands, layout.back.x + layout.back.w + 12.0f,
+                layout.back.y + 34.0f, app->subtitle, 10.0f, 0xFF9BAFC5);
+
+        const float cardY = layout.height * 0.34f;
+        const float cardHeight = std::min(layout.height * 0.32f, 190.0f);
+        const Rect card{layout.margin, cardY, layout.width - 2.0f * layout.margin, cardHeight};
+        addRect(commands, card, 0xFF1C2736);
+        addText(commands, card.x + layout.margin, card.y + 48.0f,
+                app->emptyTitle, 18.0f, 0xFFF3F6FA);
+        addText(commands, card.x + layout.margin, card.y + 78.0f,
+                app->emptyBody, 11.0f, 0xFF9BAFC5);
+        addRect(commands, layout.home, 0xFF26364A);
+        addText(commands, layout.home.x + 19.0f, layout.home.y + 20.0f,
+                "Home", 11.0f, 0xFFFFFFFF);
+    }
+
+    pl::modmenu::submitDrawCommands(kModuleId, commands);
+}
+
+bool handleTouch(const pl::input::TouchEvent& event) {
+    if (!Core::instance().capturesGameInput()) return false;
+
+    const int action = event.action & kMotionActionMask;
+    if (action != kMotionActionUp) return true;
+
+    const auto surface = pl::modmenu::getHudSurfaceSize();
+    if (!std::isfinite(surface.width) || !std::isfinite(surface.height) ||
+        surface.width <= 0.0f || surface.height <= 0.0f ||
+        !std::isfinite(event.x) || !std::isfinite(event.y)) {
+        return true;
+    }
+
+    const auto layout = makeLayout(surface.width, surface.height);
+    const auto inside = [&event](Rect rect) {
+        return event.x >= rect.x && event.x <= rect.x + rect.w &&
+               event.y >= rect.y && event.y <= rect.y + rect.h;
+    };
+
+    const auto snapshot = Core::instance().snapshot();
+    if (snapshot.app == App::Home) {
+        for (std::size_t i = 0; i < layout.tiles.size(); ++i) {
+            if (inside(layout.tiles[i])) {
+                Core::instance().navigate(kApps[i].app);
+                break;
+            }
+        }
+        return true;
+    }
+
+    if (inside(layout.back) || inside(layout.home)) {
+        Core::instance().navigate(App::Home);
+    }
+    return true;
+}
+
+bool handleKey(const pl::input::KeyEvent& event) {
+    if (!event.isKeyDown || !Core::instance().capturesGameInput()) return false;
+    if (event.keyCode != kAndroidKeyBack && event.keyCode != kAndroidKeyEscape) return false;
+
+    const auto snapshot = Core::instance().snapshot();
+    if (snapshot.app != App::Home) Core::instance().navigate(App::Home);
+    else Core::instance().close();
+    return true;
+}
+
+} // namespace ephone::phone::ui

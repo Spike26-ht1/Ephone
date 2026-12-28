@@ -1,4 +1,5 @@
 #include "Runtime.hpp"
+#include "PhoneCore.hpp"
 #include "GameHooks.hpp"
 #include "config/ConfigManager.hpp"
 #include "launcher/ModuleMenu.hpp"
@@ -87,6 +88,7 @@ void Runtime::wireEvents() {
     eventsWired = true;
     using namespace bedrocktools::events;
     bus().subscribe<FrameEvent>([](auto&) {
+        phone::Core::instance().tick();
         ModuleRegistry::get().onFrame();
         launcher::pollOverlayBridge();
     });

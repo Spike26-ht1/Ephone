@@ -65,6 +65,12 @@ int main() {
     assert(hasText("Your apps"));
     assert(hasText("Messages"));
 
+    // Ordinary gameplay keys are consumed while the phone is visible.
+    const pl::input::KeyEvent movementKey{.keyCode = 51, .unicodeChar = 'w', .isKeyDown = true};
+    assert(ephone::phone::ui::handleKey(movementKey));
+    assert(core.snapshot().state == State::Open);
+    assert(core.snapshot().app == App::Home);
+
     // Touch down is consumed without changing pages; ACTION_UP selects Contacts.
     const pl::input::TouchEvent contactsDown{.action = 0, .pointerId = 0, .x = 40.0f, .y = 160.0f};
     assert(ephone::phone::ui::handleTouch(contactsDown));

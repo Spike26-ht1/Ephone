@@ -19,11 +19,11 @@ The initial app identifiers are Home, Contacts, Messages, Calls, Social, Gallery
 
 ## Integration
 
-`Runtime::wireEvents` advances the controller from `FrameEvent`. The Ephone module registers `ephone.Phone.Button`; its Toggle state requests `Core::open()` or `Core::close()`. Keyboard binding calls `Core::toggle()`. Future UI work should consume `Core::snapshot()`. Do not call Minecraft SDK functions from a JNI/UI thread.
+`Runtime::wireEvents` advances the controller from `FrameEvent`. The Ephone module registers `ephone.Phone.Button` as a stateless click action that calls `Core::toggle()`. Keyboard binding also calls `Core::toggle()`. PhoneUi consumes `Core::snapshot()` and renders the full-screen launcher through Preloader draw commands. Do not call Minecraft SDK functions from a JNI/UI thread.
 
 ## Threading
 
-The controller protects its mutable state with a mutex. The runtime advances it from `FrameEvent` and suppresses game mouse input while the phone is transitioning or open. It does not perform I/O, allocate network resources, call JNI, or access Bedrock objects.
+The controller protects its mutable state with a mutex. The runtime advances it from `FrameEvent`, suppresses game mouse input, and routes Preloader touch/key events while the phone is transitioning or open. It does not perform I/O, allocate network resources, call JNI, or access Bedrock objects.
 
 ## Automated test
 

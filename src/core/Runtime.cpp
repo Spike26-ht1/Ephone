@@ -124,6 +124,9 @@ void Runtime::wireEvents() {
     pl::input::registerKeyCallback([](const pl::input::KeyEvent& input) {
         return ephone::phone::ui::handleKey(input);
     });
+    pl::input::registerTextInputCallback([](const pl::input::TextInputEvent& input) {
+        return ephone::phone::ui::handleTextInput(input);
+    });
 }
 
 bool Runtime::install() {

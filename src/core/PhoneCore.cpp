@@ -20,6 +20,7 @@ void Core::toggle() noexcept {
         mState = State::Opening;
     } else {
         mState = State::Closing;
+        mComposerActive = false;
     }
     mLastFrame = std::chrono::steady_clock::now();
 }
@@ -35,6 +36,7 @@ void Core::close() noexcept {
     std::lock_guard lock(mMutex);
     if (mState == State::Hidden || mState == State::Closing) return;
     mState = State::Closing;
+    mComposerActive = false;
     mLastFrame = std::chrono::steady_clock::now();
 }
 
@@ -42,6 +44,34 @@ void Core::navigate(App app) noexcept {
     std::lock_guard lock(mMutex);
     if (mState == State::Hidden || mState == State::Closing) return;
     mApp = app;
+    if (app != App::Messages) mComposerActive = false;
+}
+
+bool Core::beginCompose() noexcept {
+    std::lock_guard lock(mMutex);
+    if (mState != State::Open || mApp != App::Messages) return false;
+    mComposerActive = true;
+    return true;
+}
+
+void Core::appendDraft(std::string_view text) noexcept {
+    if (text.empty()) return;
+    std::lock_guard lock(mMutex);
+    constexpr std::size_t maximumDraftBytes = 2048;
+    if (!mComposerActive || mState != State::Open || mApp != App::Messages) return;
+    if (text.size() > maximumDraftBytes - mDraft.size()) return;
+    mDraft.append(text.data(), text.size());
+}
+
+void Core::finishCompose() noexcept {
+    std::lock_guard lock(mMutex);
+    mComposerActive = false;
+}
+
+void Core::clearDraft() noexcept {
+    std::lock_guard lock(mMutex);
+    mDraft.clear();
+    mComposerActive = false;
 }
 
 void Core::tick() noexcept {
@@ -70,15 +100,16 @@ void Core::tick() noexcept {
         if (mTransition <= 0.0f) {
             mState = State::Hidden;
             mApp = App::Home;
+            mComposerActive = false;
         }
     }
 }
 
-Snapshot Core::snapshot() const noexcept {
+Snapshot Core::snapshot() const {
     std::lock_guard lock(mMutex);
     const bool visible = mState != State::Hidden;
     const bool capture = mState != State::Hidden;
-    return {mState, mApp, mTransition, visible, capture};
+    return {mState, mApp, mTransition, visible, capture, mComposerActive, mDraft};
 }
 
 bool Core::capturesGameInput() const noexcept {

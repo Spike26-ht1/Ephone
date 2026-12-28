@@ -3,6 +3,8 @@
 #include <chrono>
 #include <cstdint>
 #include <mutex>
+#include <string>
+#include <string_view>
 
 namespace ephone::phone {
 
@@ -15,6 +17,8 @@ struct Snapshot {
     float transition{0.0f}; // 0 = stored, 1 = fully presented
     bool visible{false};
     bool capturesInput{false};
+    bool composerActive{false};
+    std::string draft;
 };
 
 class Core final {
@@ -26,9 +30,13 @@ public:
     void open() noexcept;
     void close() noexcept;
     void navigate(App app) noexcept;
+    bool beginCompose() noexcept;
+    void appendDraft(std::string_view text) noexcept;
+    void finishCompose() noexcept;
+    void clearDraft() noexcept;
     void tick() noexcept;
 
-    Snapshot snapshot() const noexcept;
+    Snapshot snapshot() const;
     bool capturesGameInput() const noexcept;
 
 private:
@@ -37,6 +45,8 @@ private:
     State mState{State::Hidden};
     App mApp{App::Home};
     float mTransition{0.0f};
+    bool mComposerActive{false};
+    std::string mDraft;
     std::chrono::steady_clock::time_point mLastFrame{};
 };
 

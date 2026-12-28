@@ -45,6 +45,14 @@ The `.levipack` is a ZIP-compatible LeviLauncher package. Its root contains `man
 
 The workflow `.github/workflows/build.yml` builds the Android ARM64 release with NDK r28c, packages the `.levipack`, checks its archive integrity, and uploads both the package and raw shared library as workflow artifacts.
 
+## Native reverse-engineering inputs
+
+Use `scripts/verify_bedrock_binary.py /path/to/libminecraftpe.so` before validating signatures. The current supplied library dump is truncated; see [Bedrock ELF validation](docs/BEDROCK_BINARY_VALIDATION.md). Do not add offsets or signatures until the complete 26.71 binary has passed this check.
+
+## Phone model source
+
+The first handset source mesh is in `assets/phone/phone.obj` with materials in `assets/phone/phone.mtl`. It is an editable source asset, not yet attached to the player or drawn by the Bedrock renderer. `scripts/validate_phone_obj.py` and the host CI tests validate its geometry references and material names.
+
 ## Compatibility and reverse engineering policy
 
 The manifest's Minecraft version declaration is a compatibility target, not proof that every inherited signature or structure is valid for a particular game binary. Signatures used by runtime hooks must be validated against the exact `libminecraftpe.so` build. Ambiguous or missing critical signatures must fail closed; do not substitute guessed offsets or symbols.

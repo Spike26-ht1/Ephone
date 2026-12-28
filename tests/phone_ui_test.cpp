@@ -118,7 +118,7 @@ int main() {
     assert(!core.snapshot().composerActive);
     assert(pl::input::g_keyboardHidden == 1);
     ephone::phone::ui::render();
-    assert(hasText("Draft saved locally"));
+    assert(hasText("Draft in this session"));
 
     // Reopening the composer and pressing Back also dismisses the keyboard.
     assert(ephone::phone::ui::handleTouch(composeTap));

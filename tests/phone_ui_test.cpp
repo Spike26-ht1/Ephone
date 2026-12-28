@@ -58,6 +58,11 @@ int main() {
     assert(hasText("Your apps"));
     assert(hasText("Messages"));
 
+    // Touch down is consumed without changing pages; ACTION_UP selects Contacts.
+    const pl::input::TouchEvent contactsDown{.action = 0, .pointerId = 0, .x = 40.0f, .y = 160.0f};
+    assert(ephone::phone::ui::handleTouch(contactsDown));
+    assert(core.snapshot().app == App::Home);
+
     // The first card is Contacts at (27, 147) for the mocked 1000x600 HUD surface.
     const pl::input::TouchEvent contactsTap{.action = 1, .pointerId = 0, .x = 40.0f, .y = 160.0f};
     assert(ephone::phone::ui::handleTouch(contactsTap));
@@ -67,7 +72,12 @@ int main() {
     assert(hasText("No contacts yet"));
     assert(hasText("Contacts"));
 
-    // Android BACK returns to Home; the next BACK closes the phone.
+    // Android BACK key-up is consumed, and key-down returns to Home.
+    const pl::input::KeyEvent backUp{.keyCode = 4, .unicodeChar = 0, .isKeyDown = false};
+    assert(ephone::phone::ui::handleKey(backUp));
+    assert(core.snapshot().app == App::Contacts);
+
+    // The next BACK closes the phone from Home.
     const pl::input::KeyEvent back{.keyCode = 4, .unicodeChar = 0, .isKeyDown = true};
     assert(ephone::phone::ui::handleKey(back));
     assert(core.snapshot().app == App::Home);

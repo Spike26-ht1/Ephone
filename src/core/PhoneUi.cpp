@@ -63,6 +63,7 @@ struct Layout {
     Rect back{};
     Rect home{};
     Rect close{};
+    Rect messageAction{};
 };
 
 Layout makeLayout(float width, float height) {
@@ -93,6 +94,14 @@ Layout makeLayout(float width, float height) {
     layout.back = {layout.margin, layout.margin + 12.0f, 58.0f, 42.0f};
     layout.home = {width * 0.5f - 42.0f, height - layout.margin - 34.0f, 84.0f, 30.0f};
     layout.close = {width - layout.margin - 48.0f, layout.margin + 12.0f, 48.0f, 42.0f};
+    const float messageCardY = height * 0.34f;
+    const float messageCardHeight = std::min(height * 0.32f, 190.0f);
+    layout.messageAction = {
+        layout.margin * 2.0f,
+        messageCardY + messageCardHeight - 54.0f,
+        std::min(164.0f, width - 4.0f * layout.margin),
+        38.0f
+    };
     return layout;
 }
 
@@ -192,10 +201,42 @@ void render() {
         const float cardHeight = std::min(layout.height * 0.32f, 190.0f);
         const Rect card{layout.margin, cardY, layout.width - 2.0f * layout.margin, cardHeight};
         addRect(commands, card, 0xFF1C2736);
-        addText(commands, card.x + layout.margin, card.y + 48.0f,
-                app->emptyTitle, 18.0f, 0xFFF3F6FA);
-        addText(commands, card.x + layout.margin, card.y + 78.0f,
-                app->emptyBody, 11.0f, 0xFF9BAFC5);
+
+        if (snapshot.app == App::Messages) {
+            if (snapshot.composerActive) {
+                addText(commands, card.x + layout.margin, card.y + 42.0f,
+                        "New message draft", 16.0f, 0xFFF3F6FA);
+                const std::string preview = snapshot.draft.empty()
+                    ? "Type using the Android keyboard."
+                    : snapshot.draft.substr(0, 58);
+                addText(commands, card.x + layout.margin, card.y + 72.0f,
+                        preview, 11.0f, 0xFF9BAFC5);
+                addText(commands, card.x + layout.margin, card.y + 92.0f,
+                        "Saved locally only - not delivered", 9.0f, 0xFF74869B);
+            } else if (!snapshot.draft.empty()) {
+                addText(commands, card.x + layout.margin, card.y + 42.0f,
+                        "Draft saved locally", 16.0f, 0xFFF3F6FA);
+                addText(commands, card.x + layout.margin, card.y + 72.0f,
+                        snapshot.draft.substr(0, 58), 11.0f, 0xFF9BAFC5);
+            } else {
+                addText(commands, card.x + layout.margin, card.y + 42.0f,
+                        app->emptyTitle, 18.0f, 0xFFF3F6FA);
+                addText(commands, card.x + layout.margin, card.y + 72.0f,
+                        app->emptyBody, 11.0f, 0xFF9BAFC5);
+            }
+
+            addRect(commands, layout.messageAction, 0xFF315477);
+            addText(commands, layout.messageAction.x + 16.0f,
+                    layout.messageAction.y + 25.0f,
+                    snapshot.composerActive ? "Save draft" : "Compose",
+                    11.0f, 0xFFFFFFFF);
+        } else {
+            addText(commands, card.x + layout.margin, card.y + 48.0f,
+                    app->emptyTitle, 18.0f, 0xFFF3F6FA);
+            addText(commands, card.x + layout.margin, card.y + 78.0f,
+                    app->emptyBody, 11.0f, 0xFF9BAFC5);
+        }
+
         addRect(commands, layout.home, 0xFF26364A);
         addText(commands, layout.home.x + 19.0f, layout.home.y + 20.0f,
                 "Home", 11.0f, 0xFFFFFFFF);
@@ -225,6 +266,7 @@ bool handleTouch(const pl::input::TouchEvent& event) {
 
     const auto snapshot = Core::instance().snapshot();
     if (inside(layout.close)) {
+        if (snapshot.composerActive) pl::input::hideKeyboard();
         Core::instance().close();
         return true;
     }
@@ -239,7 +281,21 @@ bool handleTouch(const pl::input::TouchEvent& event) {
         return true;
     }
 
+    if (snapshot.app == App::Messages && inside(layout.messageAction)) {
+        if (snapshot.composerActive) {
+            Core::instance().finishCompose();
+            pl::input::hideKeyboard();
+        } else if (Core::instance().beginCompose()) {
+            pl::input::showKeyboard();
+        }
+        return true;
+    }
+
     if (inside(layout.back) || inside(layout.home)) {
+        if (snapshot.composerActive) {
+            Core::instance().finishCompose();
+            pl::input::hideKeyboard();
+        }
         Core::instance().navigate(App::Home);
     }
     return true;
@@ -251,8 +307,22 @@ bool handleKey(const pl::input::KeyEvent& event) {
     if (!event.isKeyDown) return true;
 
     const auto snapshot = Core::instance().snapshot();
+    if (!event.isKeyDown) return true;
+
+    if (snapshot.composerActive) {
+        Core::instance().finishCompose();
+        pl::input::hideKeyboard();
+        return true;
+    }
     if (snapshot.app != App::Home) Core::instance().navigate(App::Home);
     else Core::instance().close();
+    return true;
+}
+
+bool handleTextInput(const pl::input::TextInputEvent& event) {
+    const auto snapshot = Core::instance().snapshot();
+    if (!snapshot.composerActive) return false;
+    Core::instance().appendDraft(event.text);
     return true;
 }
 

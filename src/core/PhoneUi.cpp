@@ -31,17 +31,17 @@ struct AppInfo {
 
 constexpr std::array<AppInfo, 6> kApps{{
     {App::Contacts, "Contacts", "People you know", "C", 0xFF53B7A5,
-     "No contacts yet", "Contacts will appear here when the Ephone account service is connected."},
+     "No contacts yet", "Connect an Ephone account to sync people."},
     {App::Messages, "Messages", "Private conversations", "M", 0xFF629BE8,
-     "No conversations", "Your messages will appear here after the messaging service is connected."},
+     "No conversations", "Connect Ephone messaging to send messages."},
     {App::Calls, "Calls", "Voice communication", "P", 0xFF62BA7A,
-     "Calling is not connected", "Voice calls require the Ephone signalling and voice services."},
+     "Calling is not connected", "Voice calls need the Ephone voice service."},
     {App::Social, "Social", "Community feed", "S", 0xFFB27AE5,
-     "Your feed is empty", "Posts and reactions will appear here after account services are implemented."},
+     "Your feed is empty", "Your feed appears after account sign-in."},
     {App::Gallery, "Gallery", "Shared media", "G", 0xFFE3A45E,
-     "No shared media", "Media sharing and local gallery storage are not connected yet."},
+     "No shared media", "Shared media appears after storage setup."},
     {App::Settings, "Settings", "Phone preferences", "T", 0xFF8A9AAE,
-     "Phone settings", "Appearance, privacy and notification controls will be added here."},
+     "Phone settings", "Phone preferences will be available here."},
 }};
 
 struct Rect {
@@ -245,8 +245,9 @@ bool handleTouch(const pl::input::TouchEvent& event) {
 }
 
 bool handleKey(const pl::input::KeyEvent& event) {
-    if (!event.isKeyDown || !Core::instance().capturesGameInput()) return false;
+    if (!Core::instance().capturesGameInput()) return false;
     if (event.keyCode != kAndroidKeyBack && event.keyCode != kAndroidKeyEscape) return false;
+    if (!event.isKeyDown) return true;
 
     const auto snapshot = Core::instance().snapshot();
     if (snapshot.app != App::Home) Core::instance().navigate(App::Home);

@@ -6,7 +6,7 @@ The UI is rendered through the public Preloader pl::modmenu draw-command API. It
 
 - PhoneUi::render() reads Core::snapshot() and pl::modmenu::getHudSurfaceSize().
 - It submits a full-surface background, Ephone header, app grid, app page content and controls using submitDrawCommands("ephone.Phone", ...).
-- The UI is rendered from PhoneModule::onFrame(), so draw commands are produced on the game frame path.
+- The UI is rendered from the global Runtime FrameEvent, so drawing and clearing continue even when the Ephone module is disabled. This prevents stale HUD commands from remaining visible after the module is turned off.
 - When the state becomes Hidden, an empty command list is submitted to remove the UI.
 - The app launcher adapts to landscape and portrait by choosing three or two columns respectively.
 

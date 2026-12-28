@@ -154,11 +154,6 @@ void render() {
     addRect(commands, layout.close, 0xFF26364A);
     addText(commands, layout.close.x + 17.0f, layout.close.y + 28.0f, "X", 15.0f, 0xFFFFFFFF);
 
-    if (inside(layout.close)) {
-        Core::instance().close();
-        return true;
-    }
-
     if (snapshot.app == App::Home) {
         addText(commands, layout.margin, layout.headerBottom - 6.0f, "Your apps", 23.0f, 0xFFF3F6FA);
         addText(commands, layout.margin, layout.headerBottom + 15.0f, "Choose an application", 11.0f, 0xFF9BAFC5);
@@ -227,6 +222,11 @@ bool handleTouch(const pl::input::TouchEvent& event) {
     };
 
     const auto snapshot = Core::instance().snapshot();
+    if (inside(layout.close)) {
+        Core::instance().close();
+        return true;
+    }
+
     if (snapshot.app == App::Home) {
         for (std::size_t i = 0; i < layout.tiles.size(); ++i) {
             if (inside(layout.tiles[i])) {

@@ -109,7 +109,12 @@ Snapshot Core::snapshot() const {
     std::lock_guard lock(mMutex);
     const bool visible = mState != State::Hidden;
     const bool capture = mState != State::Hidden;
-    return {mState, mApp, mTransition, visible, capture, mComposerActive, mDraft};
+    return {mState, mApp, mTransition, visible, capture, mComposerActive};
+}
+
+std::string Core::draft() const {
+    std::lock_guard lock(mMutex);
+    return mDraft;
 }
 
 bool Core::capturesGameInput() const noexcept {

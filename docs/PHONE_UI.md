@@ -42,3 +42,16 @@ The host test job builds against the pinned Preloader public headers at commit c
 - Persistent contacts, conversations, posts and settings.
 - Backend authentication, message delivery, presence or calling.
 - The 3D phone mesh, offhand attachment, first-/third-person model and animation.
+
+
+## Messages draft composer
+
+The Messages page has a local-only draft composer:
+
+- Compose calls Preloader showKeyboard() and opens the Android input method.
+- Committed TextInputEvent text is routed to PhoneCore and appended to a 2,048-byte in-memory draft.
+- Save draft and Android Back close the composer and hide the keyboard.
+- The draft remains in process memory while the phone is open/closed; it is not persisted to disk or delivered to another player.
+- Closing the phone through the X, HUD button, hotkey or module disable hides the keyboard if the composer was active.
+
+This is an input/UI foundation only. There is no recipient selection, account service, network queue or message delivery implementation yet.

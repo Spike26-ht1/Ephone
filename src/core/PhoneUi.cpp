@@ -307,8 +307,6 @@ bool handleKey(const pl::input::KeyEvent& event) {
     if (!event.isKeyDown) return true;
 
     const auto snapshot = Core::instance().snapshot();
-    if (!event.isKeyDown) return true;
-
     if (snapshot.composerActive) {
         Core::instance().finishCompose();
         pl::input::hideKeyboard();

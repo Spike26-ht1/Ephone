@@ -54,7 +54,7 @@ bool Core::beginCompose() noexcept {
     return true;
 }
 
-void Core::appendDraft(std::string_view text) noexcept {
+void Core::appendDraft(std::string_view text) {
     if (text.empty()) return;
     std::lock_guard lock(mMutex);
     constexpr std::size_t maximumDraftBytes = 2048;

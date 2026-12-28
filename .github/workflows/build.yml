@@ -15,12 +15,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compile phone core tests
-        run: |
-          g++ -std=c++20 -Wall -Wextra -Werror -pthread -Isrc tests/phone_core_test.cpp src/core/PhoneCore.cpp -o phone-core-test
+      - name: Fetch Preloader public headers
+        run: git clone --depth 1 https://github.com/LiteLDev/preloader-android.git "$RUNNER_TEMP/preloader-android"
 
-      - name: Run phone core tests
-        run: ./phone-core-test
+      - name: Compile native phone tests
+        run: |
+          PRELOADER_INCLUDE="$RUNNER_TEMP/preloader-android/include"
+          g++ -std=c++20 -Wall -Wextra -Werror -pthread -I"$PRELOADER_INCLUDE" -Isrc \
+            tests/phone_core_test.cpp src/core/PhoneCore.cpp -o phone-core-test
+          g++ -std=c++20 -Wall -Wextra -Werror -pthread -I"$PRELOADER_INCLUDE" -Isrc \
+            tests/phone_ui_test.cpp src/core/PhoneCore.cpp src/core/PhoneUi.cpp -o phone-ui-test
+
+      - name: Run native phone tests
+        run: |
+          ./phone-core-test
+          ./phone-ui-test
 
   build:
     runs-on: ubuntu-latest

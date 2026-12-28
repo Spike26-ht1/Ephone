@@ -90,19 +90,26 @@ void Runtime::wireEvents() {
     using namespace bedrocktools::events;
     bus().subscribe<FrameEvent>([](auto&) {
         ephone::phone::Core::instance().tick();
+        ModuleRegistry::get().setKeybindBlocked(
+            containerDepth > 0 || chatDepth > 0 ||
+            ephone::phone::Core::instance().capturesGameInput());
         ModuleRegistry::get().onFrame();
         launcher::pollOverlayBridge();
     });
     bus().subscribe<MouseInputEvent>([](auto& event) {
-        const bool phoneCaptures = ephone::phone::Core::instance().capturesGameInput();
-        const bool moduleConsumes = ModuleRegistry::get().onMouseEvent(event.button, event.down);
-        if (phoneCaptures || moduleConsumes) event.cancel();
+        if (ephone::phone::Core::instance().capturesGameInput()) {
+            event.cancel();
+            return;
+        }
+        if (ModuleRegistry::get().onMouseEvent(event.button, event.down)) event.cancel();
     });
     bus().subscribe<ScreenStateEvent>([](auto& event) {
         int& depth = event.screen == ScreenKind::Container ? containerDepth : chatDepth;
         if (event.phase == ScreenPhase::Opened) ++depth;
         else if (depth > 0) --depth;
-        ModuleRegistry::get().setKeybindBlocked(containerDepth > 0 || chatDepth > 0);
+        ModuleRegistry::get().setKeybindBlocked(
+            containerDepth > 0 || chatDepth > 0 ||
+            ephone::phone::Core::instance().capturesGameInput());
     });
     pl::input::registerMouseCallback([](const pl::input::MouseEvent& input) {
         MouseInputEvent event{input.button, input.isDown};

@@ -93,7 +93,9 @@ void Runtime::wireEvents() {
         launcher::pollOverlayBridge();
     });
     bus().subscribe<MouseInputEvent>([](auto& event) {
-        if (ModuleRegistry::get().onMouseEvent(event.button, event.down)) event.cancel();
+        const bool phoneCaptures = phone::Core::instance().capturesGameInput();
+        const bool moduleConsumes = ModuleRegistry::get().onMouseEvent(event.button, event.down);
+        if (phoneCaptures || moduleConsumes) event.cancel();
     });
     bus().subscribe<ScreenStateEvent>([](auto& event) {
         int& depth = event.screen == ScreenKind::Container ? containerDepth : chatDepth;

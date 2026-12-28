@@ -48,6 +48,7 @@
 #include "player/skinstealer.hpp"
 #include "player/autogg.hpp"
 #include "misc/hiveutils.hpp"
+#include "phone/phone.hpp"
 #include "visual/swingmodifier.hpp"
 
 ModuleRegistry& ModuleRegistry::get() {
@@ -141,4 +142,5 @@ void registerAllModules() {
     registry.emplace<ShulkerPreviewModule>();
     registry.emplace<ConnectedGlassModule>();
     registry.emplace<ForceGlobalRPModule>();
+    registry.emplace<PhoneModule>();
 }

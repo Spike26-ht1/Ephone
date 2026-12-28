@@ -1,17 +1,17 @@
 format = 4
-id = "github.com/QYCottage/BedrockTools"
-version = "1.5.18"
+id = "github.com/Spike26-ht1/Ephone"
+version = "0.1.0"
 
 [info]
-name = "BedrockTools"
-description = "Utility, HUD, player, and visual modules for Minecraft Bedrock on Android."
-tags = ["utility", "hud", "visual"]
-logo = "https://raw.githubusercontent.com/QYCottage/BedrockTools/refs/heads/main/assets/bedrocktools.png"
+name = "Ephone"
+description = "Native smartphone experience for Minecraft Bedrock on Android."
+tags = ["utility", "social", "communication"]
+logo = "https://raw.githubusercontent.com/Spike26-ht1/Ephone/main/assets/bedrocktools.png"
 
 [[variants.""]]
 side = "client"
 platform = "android-arm64"
 
 [[variants."".assets]]
-type = "mcmod"
-urls = ["https://{{id}}/releases/download/v{{version}}/BedrockTools.mcmod"]
+type = "levipack"
+urls = ["https://{{id}}/releases/download/v{{version}}/Ephone.levipack"]

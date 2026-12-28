@@ -1,102 +1,62 @@
-# BedrockTools
+# Ephone
 
-## Introduction
+Ephone is a native Android ARM64 mod for Minecraft Bedrock, loaded by LeviLauncher. It is developed from the BedrockTools codebase and currently targets Minecraft Bedrock **26.71**.
 
-BedrockTools is an open-source native mod for Minecraft Bedrock on Android, made for [LeviLauncher](https://github.com/LiteLDev/LeviLaunchroid). It adds a collection of visual, HUD, player, and utility modules while also providing a small C++ SDK and event system for native mod development.
+## Project goals
 
-The source is public so people can study how a real LeviLauncher mod is structured, learn from it, and use the SDK as a starting point for their own mods.
+- A first-person smartphone model held in the player's offhand.
+- A dedicated HUD button to take out and store the phone.
+- A touch-first, full-screen phone interface.
+- Local phone applications: profile, contacts, messages, social feed, gallery, and settings.
+- Player-to-player messaging and voice calls through an independent service backend.
+- Android ARM64 / OpenGL ES integration through LeviLauncher and Preloader.
 
-## Features
+## Current foundation
 
-- Native C++20 mod built for LeviLauncher and Preloader
-- 50 configurable modules
-- Public headers for Minecraft wrappers, offsets, signatures, and utilities
-- Typed event system with runtime subscriptions for other native mods
-- LeviLauncher mod-menu integration and persistent configuration
-- Open-source and designed to be practical to extend
+The repository contains the inherited BedrockTools native runtime, event bus, SDK wrappers, signature scanner, render passes, module registry, configuration manager, and JNI overlay bridge. Those components are being adapted incrementally; their presence does not mean the Ephone smartphone features are already implemented.
 
-## Modules
+The internal C++ namespace and public headers still use `bedrocktools` to avoid breaking the inherited SDK surface while the native package identity is Ephone.
 
-**Visual:** Breadcrumbs, Chunk Border, Cinematic Camera, Colored Lights, Connected Glass, Fog Color, Freelook, Fullbright, Glint Color, Hitbox, Light Overlay, MapPreview, Motion Blur, NoFog, ShulkerPreview, Swing Modifier, Third Person Nametag, TNT Timer, View Model, Zoom
+## Target platform
 
-**HUD:** ArmorHUD, Arrow Counter, Break Indicator, Chat Heads, Combo Display, Compass, Debug Menu, Keystrokes, Ping Counter, Player Coords, Pot Counter, PotionHUD, Reach Counter, Speed Display, Tablist, Totem Counter, World Time
+- LeviLauncher for Android
+- Android ABI: `arm64-v8a`
+- Graphics: OpenGL ES
+- Native language: C++20
+- Android NDK: r28c
+- Minecraft Bedrock: `1.26.71*`
 
-**Player:** AutoGG, AutoSprint, Nick, Quick Loot, Skin Stealer, Time Changer, Weather Changer
+## Build
 
-**Misc:** Chat Timestamps, CPS Limiter, ForceGlobalRP, Hive Utils, No Disconnect, No Touch Border
-
-## System Requirements
-
-- Android 9 or newer
-- 64-bit ARM device (`arm64-v8a`)
-- [LeviLauncher](https://github.com/LiteLDev/LeviLaunchroid)
-- A Minecraft Bedrock version supported by the BedrockTools release you are using
-
-## Installation
-
-1. Install LeviLauncher.
-2. Download the latest `BedrockTools.mcmod` release.
-3. Import the package from LeviLauncher's mod manager and enable it.
-4. Launch Minecraft through LeviLauncher.
-
-## Development Setup
-
-Requirements:
-
-- Android NDK r28c
-- xmake
-- Python 3
-
-Build for Android ARM64:
+Requirements: xmake, Python 3, and Android NDK r28c.
 
 ```sh
-xmake f -y -p android -a arm64-v8a -m release --ndk=/path/to/android-ndk-r28c --ndk_sdkver=28 --ndk_stdcxx=c++_shared
+xmake f -y -p android -a arm64-v8a -m release \
+  --ndk=/path/to/android-ndk-r28c \
+  --ndk_sdkver=28 --ndk_stdcxx=c++_shared
 xmake -r -y
 ```
 
-The release build produces `libBedrockTools.so` and `BedrockTools.mcmod` in the xmake target directory. The package includes a root `manifest.json` generated from `include/bedrocktools/Version.hpp`.
+The Android release target generates `libEphone.so` and `Ephone.levipack`.
 
-Example event subscription from another native mod:
+The `.levipack` is a ZIP-compatible LeviLauncher package. Its root contains `manifest.json`, `libEphone.so`, and `resources/minecraft.ttf`. The packaging script validates ELF class, endianness, AArch64 machine type, manifest, archive entries, and CRC before publishing.
 
-```cpp
-#include <bedrocktools/BedrockTools.hpp>
+## GitHub Actions
 
-bedrocktools::events::RuntimeListener<bedrocktools::events::LocalPlayerTickEvent> listener(
-    [](auto& event) {
-        if (!event.player) return;
-        auto position = event.player->position();
-    }
-);
-```
+The workflow `.github/workflows/build.yml` builds the Android ARM64 release with NDK r28c, packages the `.levipack`, checks its archive integrity, and uploads both the package and raw shared library as workflow artifacts.
 
-## Contributing
+## Native reverse-engineering inputs
 
-Pull requests are highly appreciated. Keep changes focused, preserve the existing project structure, and test changes against the intended Minecraft version before submitting them.
+Use `scripts/verify_bedrock_binary.py /path/to/libminecraftpe.so` before validating signatures. The current supplied library dump is truncated; see [Bedrock ELF validation](docs/BEDROCK_BINARY_VALIDATION.md). Do not add offsets or signatures until the complete 26.71 binary has passed this check.
 
-## Usage Guidelines
+## Phone model source
 
-Do not use LeviLauncher or BedrockTools to violate Mojang or Microsoft's user agreements.
+The first handset source mesh is in `assets/phone/phone.obj` with materials in `assets/phone/phone.mtl`. It is an editable source asset, not yet attached to the player or drawn by the Bedrock renderer. `scripts/validate_phone_obj.py` and the host CI tests validate its geometry references and material names.
 
-**Disclaimer:** The authors and contributors of BedrockTools and LeviLauncher are not responsible for bans, damages, or issues arising from the use of this software. Use it at your own risk and in accordance with Minecraft's terms of service.
+## Compatibility and reverse engineering policy
 
-## Credits & Acknowledgements
+The manifest's Minecraft version declaration is a compatibility target, not proof that every inherited signature or structure is valid for a particular game binary. Signatures used by runtime hooks must be validated against the exact `libminecraftpe.so` build. Ambiguous or missing critical signatures must fail closed; do not substitute guessed offsets or symbols.
 
-BedrockTools is made by [RadiantByte](https://github.com/RadiantByte).
+## Development status
 
-Special thanks to [dreamguxiang](https://github.com/dreamguxiang) for helping make this mod possible.
-
-The motion blur uses native Android GLES integration inspired by the camera-reprojection shader in [Natural Motion Blur](https://github.com/ItsPasi/natural-motionblur-fabric/tree/1.20.6). It is a rewritten implementation.
-
-Thanks to [Kashifro](https://github.com/Kashifro) for the Shulker Preview and Tablist modules.
-
-Built for [LeviLauncher](https://github.com/LiteLDev/LeviLaunchroid).
-
-## Contact
-
-Discord: [discord.gg/rMgdpTFFVg](https://discord.gg/rMgdpTFFVg)
-
-**Report Issues:** Open an issue in this GitHub repository.
-
-## License
-
-BedrockTools is licensed under the [MIT License](LICENSE).
+The native package identity and initial `.levipack` CI pipeline are established in the feature branch. The phone state controller, dedicated HUD button, global-frame full-screen draw-command UI, app navigation, Android touch routing, gameplay-key suppression, Back/Escape handling, and local Messages draft composer are implemented in the feature branch. The editable handset OBJ/MTL source and OBJ/ELF validators are also present. The handset is not yet attached to the player; draft persistence/delivery, social services and voice calls remain unimplemented.

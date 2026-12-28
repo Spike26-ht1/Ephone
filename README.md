@@ -51,4 +51,4 @@ The manifest's Minecraft version declaration is a compatibility target, not proo
 
 ## Development status
 
-The native package identity and initial `.levipack` CI pipeline are established in the feature branch. The phone state controller, dedicated HUD button registration, frame-driven transitions, and mouse-input suppression are implemented. Phone screen drawing, touch routing, 3D handset rendering, social services, messaging, and calls remain implementation work and must be delivered in separately testable stages.
+The native package identity and initial `.levipack` CI pipeline are established in the feature branch. The phone state controller, dedicated HUD button, frame-driven transitions, full-screen draw-command UI, app navigation, Android touch routing, and Back/Escape handling are implemented in the feature branch. The UI currently shows local preview/empty states; 3D handset rendering, real social services, messaging transport, and voice calls remain implementation work and must be delivered in separately testable stages.

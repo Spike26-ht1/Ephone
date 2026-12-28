@@ -21,7 +21,9 @@ jobs:
           python-version: "3.12"
 
       - name: Validate handset OBJ and MTL
-        run: python3 scripts/validate_phone_obj.py
+        run: |
+          python3 scripts/validate_phone_obj.py
+          python3 -m unittest discover -s tests -p "test_phone_obj_validator.py"
 
   phone-core-test:
     runs-on: ubuntu-latest

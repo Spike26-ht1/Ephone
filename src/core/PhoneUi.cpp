@@ -157,6 +157,7 @@ void render() {
 
     const auto layout = makeLayout(surface.width, surface.height);
     commands.reserve(48);
+    const std::string draft = snapshot.app == App::Messages ? Core::instance().draft() : std::string{};
 
     addRect(commands, {0.0f, 0.0f, layout.width, layout.height}, 0xF20C111B);
     addRect(commands, {0.0f, 0.0f, layout.width, layout.height * 0.145f}, 0xFF111A28);
@@ -206,18 +207,18 @@ void render() {
             if (snapshot.composerActive) {
                 addText(commands, card.x + layout.margin, card.y + 42.0f,
                         "New message draft", 16.0f, 0xFFF3F6FA);
-                const std::string preview = snapshot.draft.empty()
+                const std::string preview = draft.empty()
                     ? "Type using the Android keyboard."
-                    : snapshot.draft.substr(0, 58);
+                    : draft.substr(0, 58);
                 addText(commands, card.x + layout.margin, card.y + 72.0f,
                         preview, 11.0f, 0xFF9BAFC5);
                 addText(commands, card.x + layout.margin, card.y + 92.0f,
                         "Saved locally only - not delivered", 9.0f, 0xFF74869B);
-            } else if (!snapshot.draft.empty()) {
+            } else if (!draft.empty()) {
                 addText(commands, card.x + layout.margin, card.y + 42.0f,
                         "Draft saved locally", 16.0f, 0xFFF3F6FA);
                 addText(commands, card.x + layout.margin, card.y + 72.0f,
-                        snapshot.draft.substr(0, 58), 11.0f, 0xFF9BAFC5);
+                        draft.substr(0, 58), 11.0f, 0xFF9BAFC5);
             } else {
                 addText(commands, card.x + layout.margin, card.y + 42.0f,
                         app->emptyTitle, 18.0f, 0xFFF3F6FA);

@@ -15,8 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Preloader public headers
-        run: git clone --depth 1 https://github.com/LiteLDev/preloader-android.git "$RUNNER_TEMP/preloader-android"
+      - name: Fetch pinned Preloader public headers
+        run: |
+          git clone https://github.com/LiteLDev/preloader-android.git "$RUNNER_TEMP/preloader-android"
+          git -C "$RUNNER_TEMP/preloader-android" checkout cc08b40a31471d3e2dedb267f5f17b28da2b0604
 
       - name: Compile native phone tests
         run: |

@@ -1,6 +1,7 @@
 #include "phone.hpp"
 
 #include "core/PhoneCore.hpp"
+#include "core/PhoneUi.hpp"
 #include "core/Runtime.hpp"
 #include <pl/Logger.hpp>
 #include <pl/ModMenu.hpp>
@@ -36,7 +37,12 @@ void PhoneModule::onDisable() {
 }
 
 void PhoneModule::onFrame() {
-    if (!enabled) ephone::phone::Core::instance().close();
+    if (!enabled) {
+        ephone::phone::Core::instance().close();
+        ephone::phone::ui::render();
+        return;
+    }
+    ephone::phone::ui::render();
 }
 
 void PhoneModule::onKeybindEvent(const std::string& key, bool isDown) {

@@ -94,6 +94,8 @@ void Runtime::wireEvents() {
             containerDepth > 0 || chatDepth > 0 ||
             ephone::phone::Core::instance().capturesGameInput());
         ModuleRegistry::get().onFrame();
+        // Render/clear the phone independently of the module enabled state.
+        ephone::phone::ui::render();
         launcher::pollOverlayBridge();
     });
     bus().subscribe<MouseInputEvent>([](auto& event) {

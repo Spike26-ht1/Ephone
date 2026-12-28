@@ -116,6 +116,7 @@ void Runtime::wireEvents() {
             containerDepth > 0 || chatDepth > 0 ||
             ephone::phone::Core::instance().capturesGameInput());
     });
+    EPHONE_LOGI("events", "Frame, screen, mouse, touch, key and text callbacks registered");
     pl::input::registerMouseCallback([](const pl::input::MouseEvent& input) {
         MouseInputEvent event{input.button, input.isDown};
         bus().publish(event);
@@ -182,10 +183,19 @@ bool Runtime::load(pl::mod::ModContext& context) {
         dlclose(minecraft);
         return true;
     }
+    EPHONE_LOGI("lifecycle", "Minecraft library not loaded yet; installing dlopen observer");
     bedrocktools::hooks::LibraryHandle libdl = bedrocktools::hooks::openLibrary("libdl.so");
-    if (!libdl) return true;
+    if (!libdl) {
+        EPHONE_LOGE("lifecycle", "Unable to open libdl.so; deferred load observer unavailable");
+        return true;
+    }
     void* symbol = reinterpret_cast<void*>(bedrocktools::hooks::symbol(libdl, "dlopen"));
-    if (symbol) dlopenHook = bedrocktools::hooks::install(symbol, reinterpret_cast<void*>(dlopenDetour), reinterpret_cast<void**>(&dlopenOriginal));
+    if (symbol) {
+        dlopenHook = bedrocktools::hooks::install(symbol, reinterpret_cast<void*>(dlopenDetour), reinterpret_cast<void**>(&dlopenOriginal));
+        EPHONE_LOGI("lifecycle", "dlopen observer installation %s", dlopenHook ? "succeeded" : "failed");
+    } else {
+        EPHONE_LOGE("lifecycle", "dlopen symbol not found in libdl.so");
+    }
     bedrocktools::hooks::closeLibrary(libdl);
     EPHONE_LOGI("lifecycle", "load complete; mod_id=%s", mModId.c_str());
     return true;
@@ -195,10 +205,16 @@ bool Runtime::enable(pl::mod::ModContext&) {
     EPHONE_LOGI("lifecycle", "enable begin");
     NoDisconnectModule::setRuntimeActive(true);
     enabled.store(true, std::memory_order_release);
-    if (!launcherContext()) return true;
+    if (!launcherContext()) {
+        EPHONE_LOGW("lifecycle", "Enable outside supported launcher process; runtime remains inactive");
+        return true;
+    }
     if (!resolved.load(std::memory_order_acquire)) {
         void* minecraft = dlopen("libminecraftpe.so", RTLD_NOW | RTLD_NOLOAD);
-        if (!minecraft) return true;
+        if (!minecraft) {
+            EPHONE_LOGW("lifecycle", "Minecraft library is not loaded; waiting for dlopen observer");
+            return true;
+        }
         resolveSignatures();
         dlclose(minecraft);
     }

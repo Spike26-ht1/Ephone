@@ -15,7 +15,7 @@ PhoneModule::PhoneModule()
 }
 
 PhoneModule::~PhoneModule() {
-    bedrocktools::phone::Core::instance().close();
+    ephone::phone::Core::instance().close();
     pl::modmenu::unregisterButton(kButtonId);
 }
 
@@ -28,16 +28,16 @@ void PhoneModule::onEnable() {
 }
 
 void PhoneModule::onDisable() {
-    bedrocktools::phone::Core::instance().close();
+    ephone::phone::Core::instance().close();
 }
 
 void PhoneModule::onFrame() {
-    if (!enabled) bedrocktools::phone::Core::instance().close();
+    if (!enabled) ephone::phone::Core::instance().close();
 }
 
 void PhoneModule::onKeybindEvent(const std::string& key, bool isDown) {
     if (key == "keybind" && isDown && enabled) {
-        bedrocktools::phone::Core::instance().toggle();
+        ephone::phone::Core::instance().toggle();
     }
 }
 
@@ -59,8 +59,8 @@ void PhoneModule::registerPhoneButton() {
         .sizeScale(1.0f, 1.0f)
         .onEvent([this](std::string_view, pl::modmenu::ButtonEvent event, float value) {
             if (event != pl::modmenu::ButtonEvent::StateChanged || !enabled) return;
-            if (value > 0.5f) bedrocktools::phone::Core::instance().open();
-            else bedrocktools::phone::Core::instance().close();
+            if (value > 0.5f) ephone::phone::Core::instance().open();
+            else ephone::phone::Core::instance().close();
         })
         .registerButton();
 

@@ -18,7 +18,6 @@ struct Snapshot {
     bool visible{false};
     bool capturesInput{false};
     bool composerActive{false};
-    std::string draft;
 };
 
 class Core final {
@@ -37,6 +36,7 @@ public:
     void tick() noexcept;
 
     Snapshot snapshot() const;
+    std::string draft() const;
     bool capturesGameInput() const noexcept;
 
 private:

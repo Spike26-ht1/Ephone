@@ -213,10 +213,10 @@ void render() {
                 addText(commands, card.x + layout.margin, card.y + 72.0f,
                         preview, 11.0f, 0xFF9BAFC5);
                 addText(commands, card.x + layout.margin, card.y + 92.0f,
-                        "Saved locally only - not delivered", 9.0f, 0xFF74869B);
+                        "In-memory draft - not delivered", 9.0f, 0xFF74869B);
             } else if (!draft.empty()) {
                 addText(commands, card.x + layout.margin, card.y + 42.0f,
-                        "Draft saved locally", 16.0f, 0xFFF3F6FA);
+                        "Draft in this session", 16.0f, 0xFFF3F6FA);
                 addText(commands, card.x + layout.margin, card.y + 72.0f,
                         draft.substr(0, 58), 11.0f, 0xFF9BAFC5);
             } else {
@@ -229,7 +229,7 @@ void render() {
             addRect(commands, layout.messageAction, 0xFF315477);
             addText(commands, layout.messageAction.x + 16.0f,
                     layout.messageAction.y + 25.0f,
-                    snapshot.composerActive ? "Save draft" : "Compose",
+                    snapshot.composerActive ? "Done" : "Compose",
                     11.0f, 0xFFFFFFFF);
         } else {
             addText(commands, card.x + layout.margin, card.y + 48.0f,

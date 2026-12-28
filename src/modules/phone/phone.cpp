@@ -62,17 +62,16 @@ void PhoneModule::registerPhoneButton() {
         .moduleId(moduleId)
         .modId(bedrocktools::core::Runtime::get().modId())
         .label("E")
-        .behavior(pl::modmenu::ButtonBehavior::Toggle)
+        .behavior(pl::modmenu::ButtonBehavior::Click)
         .defaultVisible(true)
         .stylePreset(pl::modmenu::ButtonStylePreset::Keycap)
         .styleColors(0x00000001, 0x00000001, 0x00000001)
         .sizeScale(1.0f, 1.0f)
         .svgIcon(kPhoneIcon)
         .activeSvgIcon(kPhoneActiveIcon)
-        .onEvent([this](std::string_view, pl::modmenu::ButtonEvent event, float value) {
-            if (event != pl::modmenu::ButtonEvent::StateChanged || !enabled) return;
-            if (value > 0.5f) ephone::phone::Core::instance().open();
-            else ephone::phone::Core::instance().close();
+        .onEvent([this](std::string_view, pl::modmenu::ButtonEvent event, float) {
+            if (event != pl::modmenu::ButtonEvent::Click || !enabled) return;
+            ephone::phone::Core::instance().toggle();
         })
         .registerButton();
 

@@ -2,7 +2,7 @@
 
 ## Scope
 
-This increment adds the native smartphone state controller. It deliberately does not claim to render the phone or provide an Android HUD button yet.
+This increment adds the native smartphone state controller and registers a dedicated LeviLauncher HUD button through the existing Preloader ModMenu ButtonBuilder. The button requests opening/closing; the state controller itself does not yet draw the phone screen or render a 3D handset.
 
 ## State machine
 
@@ -19,8 +19,12 @@ The initial app identifiers are Home, Contacts, Messages, Calls, Social, Gallery
 
 ## Integration
 
-`Runtime::wireEvents` advances the controller from `FrameEvent`. Future UI and HUD work should consume `Core::snapshot()` and call `Core::toggle()` / `Core::close()`. Do not call Minecraft SDK functions from a JNI/UI thread.
+`Runtime::wireEvents` advances the controller from `FrameEvent`. The Ephone module registers `ephone.Phone.Button`; its Toggle state requests `Core::open()` or `Core::close()`. Keyboard binding calls `Core::toggle()`. Future UI work should consume `Core::snapshot()`. Do not call Minecraft SDK functions from a JNI/UI thread.
 
 ## Threading
 
-The controller protects its mutable state with a mutex. It does not perform I/O, allocate network resources, call JNI, or access Bedrock objects.
+The controller protects its mutable state with a mutex. The runtime advances it from `FrameEvent` and suppresses game mouse input while the phone is transitioning or open. It does not perform I/O, allocate network resources, call JNI, or access Bedrock objects.
+
+## Automated test
+
+`tests/phone_core_test.cpp` covers initial hidden state, open/close transitions, app routing, input-capture state, toggle behavior, and reversing a close request. GitHub Actions compiles and runs this test with the host compiler before the Android build.

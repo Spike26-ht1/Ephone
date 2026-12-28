@@ -304,7 +304,10 @@ bool handleTouch(const pl::input::TouchEvent& event) {
 
 bool handleKey(const pl::input::KeyEvent& event) {
     if (!Core::instance().capturesGameInput()) return false;
-    if (event.keyCode != kAndroidKeyBack && event.keyCode != kAndroidKeyEscape) return false;
+
+    const bool isBack = event.keyCode == kAndroidKeyBack ||
+                        event.keyCode == kAndroidKeyEscape;
+    if (!isBack) return true; // Prevent gameplay keys (movement, slots, actions) reaching Bedrock.
     if (!event.isKeyDown) return true;
 
     const auto snapshot = Core::instance().snapshot();

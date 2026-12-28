@@ -22,6 +22,7 @@ int main() {
 
     assert(phone.snapshot().state == State::Hidden);
     assert(!phone.capturesGameInput());
+    assert(!phone.beginCompose());
 
     phone.open();
     assert(phone.snapshot().state == State::Opening);
@@ -52,6 +53,14 @@ int main() {
 
     phone.clearDraft();
     assert(phone.draft().empty());
+
+    phone.navigate(App::Messages);
+    assert(phone.beginCompose());
+    phone.appendDraft(std::string(2047, 'x'));
+    phone.appendDraft("yz");
+    assert(phone.draft().size() == 2047);
+    phone.finishCompose();
+    phone.clearDraft();
 
     phone.toggle();
     assert(phone.snapshot().state == State::Opening);

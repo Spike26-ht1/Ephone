@@ -1,5 +1,6 @@
 #include "Runtime.hpp"
 #include "PhoneCore.hpp"
+#include "PhoneUi.hpp"
 #include "GameHooks.hpp"
 #include "config/ConfigManager.hpp"
 #include "launcher/ModuleMenu.hpp"
@@ -107,6 +108,12 @@ void Runtime::wireEvents() {
         MouseInputEvent event{input.button, input.isDown};
         bus().publish(event);
         return event.cancelled();
+    });
+    pl::input::registerTouchCallback([](const pl::input::TouchEvent& input) {
+        return ephone::phone::ui::handleTouch(input);
+    });
+    pl::input::registerKeyCallback([](const pl::input::KeyEvent& input) {
+        return ephone::phone::ui::handleKey(input);
     });
 }
 

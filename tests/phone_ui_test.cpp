@@ -102,7 +102,7 @@ int main() {
 
     const pl::input::TextInputEvent committedText{.text = "Meet me in the lobby"};
     assert(ephone::phone::ui::handleTextInput(committedText));
-    assert(core.snapshot().draft == "Meet me in the lobby");
+    assert(core.draft() == "Meet me in the lobby");
     ephone::phone::ui::render();
     assert(hasText("New message draft"));
     assert(hasText("Meet me in the lobby"));

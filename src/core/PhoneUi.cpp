@@ -60,6 +60,7 @@ struct Layout {
     std::array<Rect, 6> tiles{};
     Rect back{};
     Rect home{};
+    Rect close{};
 };
 
 Layout makeLayout(float width, float height) {
@@ -89,6 +90,7 @@ Layout makeLayout(float width, float height) {
 
     layout.back = {layout.margin, layout.margin + 12.0f, 58.0f, 42.0f};
     layout.home = {width * 0.5f - 42.0f, height - layout.margin - 34.0f, 84.0f, 30.0f};
+    layout.close = {width - layout.margin - 48.0f, layout.margin + 12.0f, 48.0f, 42.0f};
     return layout;
 }
 
@@ -149,6 +151,13 @@ void render() {
     addRect(commands, {0.0f, 0.0f, layout.width, layout.height * 0.145f}, 0xFF111A28);
     addText(commands, layout.margin, layout.margin + 8.0f, "EPHONE", 15.0f, 0xFF83C9FF);
     addText(commands, layout.margin, layout.margin + 34.0f, "Connected to your world", 10.0f, 0xFF9BAFC5);
+    addRect(commands, layout.close, 0xFF26364A);
+    addText(commands, layout.close.x + 17.0f, layout.close.y + 28.0f, "X", 15.0f, 0xFFFFFFFF);
+
+    if (inside(layout.close)) {
+        Core::instance().close();
+        return true;
+    }
 
     if (snapshot.app == App::Home) {
         addText(commands, layout.margin, layout.headerBottom - 6.0f, "Your apps", 23.0f, 0xFFF3F6FA);

@@ -1,0 +1,84 @@
+#include "core/PhoneCore.hpp"
+#include "core/PhoneUi.hpp"
+
+#include <pl/ModMenu.hpp>
+
+#include <cassert>
+#include <chrono>
+#include <cstdint>
+#include <string>
+#include <thread>
+#include <vector>
+
+namespace {
+pl::modmenu::HudSurfaceSize g_surface{1000.0f, 600.0f};
+std::vector<pl::modmenu::DrawCommand> g_commands;
+}
+
+namespace pl::modmenu {
+HudSurfaceSize getHudSurfaceSize() { return g_surface; }
+void submitDrawCommands(std::string_view, std::span<const DrawCommand> commands) {
+    g_commands.assign(commands.begin(), commands.end());
+}
+}
+
+static bool hasText(const char* needle) {
+    for (const auto& command : g_commands) {
+        if (command.type == pl::modmenu::DrawCommandType::Text &&
+            command.text.find(needle) != std::string::npos) return true;
+    }
+    return false;
+}
+
+static void settleOpen() {
+    auto& core = ephone::phone::Core::instance();
+    std::this_thread::sleep_for(std::chrono::milliseconds(120));
+    core.tick();
+    std::this_thread::sleep_for(std::chrono::milliseconds(120));
+    core.tick();
+    assert(core.snapshot().state == ephone::phone::State::Open);
+}
+
+int main() {
+    using ephone::phone::App;
+    using ephone::phone::Core;
+    using ephone::phone::State;
+
+    auto& core = Core::instance();
+    core.close();
+    core.tick();
+    ephone::phone::ui::render();
+    assert(g_commands.empty());
+
+    core.open();
+    settleOpen();
+    ephone::phone::ui::render();
+    assert(!g_commands.empty());
+    assert(hasText("EPHONE"));
+    assert(hasText("Your apps"));
+    assert(hasText("Messages"));
+
+    // The first card is Contacts at (27, 147) for the mocked 1000x600 HUD surface.
+    const pl::input::TouchEvent contactsTap{.action = 1, .pointerId = 0, .x = 40.0f, .y = 160.0f};
+    assert(ephone::phone::ui::handleTouch(contactsTap));
+    assert(core.snapshot().app == App::Contacts);
+
+    ephone::phone::ui::render();
+    assert(hasText("No contacts yet"));
+    assert(hasText("Contacts"));
+
+    // Android BACK returns to Home; the next BACK closes the phone.
+    const pl::input::KeyEvent back{.keyCode = 4, .unicodeChar = 0, .isKeyDown = true};
+    assert(ephone::phone::ui::handleKey(back));
+    assert(core.snapshot().app == App::Home);
+    assert(ephone::phone::ui::handleKey(back));
+    assert(core.snapshot().state == State::Closing);
+
+    // A top-right close tap is also available directly from Home.
+    core.open();
+    settleOpen();
+    const pl::input::TouchEvent closeTap{.action = 1, .pointerId = 0, .x = 945.0f, .y = 50.0f};
+    assert(ephone::phone::ui::handleTouch(closeTap));
+    assert(core.snapshot().state == State::Closing);
+    return 0;
+}

@@ -19,12 +19,12 @@ Contacts, Messages, Calls, Social, Gallery and Settings have individual applicat
 The mod registers pl::input::registerTouchCallback and registerKeyCallback.
 
 - Touch action values are masked with 0xFF; Android ACTION_UP activates a target.
-- While the phone is Opening, Open or Closing, touch events are consumed to prevent interaction with the game behind the phone.
+- While the phone is Opening, Open or Closing, touch events and gameplay key events are consumed to prevent interaction with the game behind the phone. Back/Escape are handled as phone navigation. The inherited Mod Menu keybind callback also checks the PhoneCore state directly, closing the one-frame gap before the next frame updates the registry keybind block.
 - App cards route to their app page.
 - The in-app back control and Home control return to the app grid.
 - The top-right X closes the phone.
 - Android KEYCODE_BACK (4) and KEYCODE_ESCAPE (111) return to Home; from Home they close the phone. Both key-down and key-up are consumed.
-- Touch/key callbacks only read or update the thread-safe phone state and HUD geometry. They do not access Minecraft objects from the Android input thread.
+- Touch/key/text callbacks only read or update the thread-safe phone state and HUD geometry. They do not access Minecraft objects from the Android input thread.
 
 ## Coordinate contract
 

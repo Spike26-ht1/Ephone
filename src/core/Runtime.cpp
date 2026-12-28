@@ -88,12 +88,12 @@ void Runtime::wireEvents() {
     eventsWired = true;
     using namespace bedrocktools::events;
     bus().subscribe<FrameEvent>([](auto&) {
-        phone::Core::instance().tick();
+        ephone::phone::Core::instance().tick();
         ModuleRegistry::get().onFrame();
         launcher::pollOverlayBridge();
     });
     bus().subscribe<MouseInputEvent>([](auto& event) {
-        const bool phoneCaptures = phone::Core::instance().capturesGameInput();
+        const bool phoneCaptures = ephone::phone::Core::instance().capturesGameInput();
         const bool moduleConsumes = ModuleRegistry::get().onMouseEvent(event.button, event.down);
         if (phoneCaptures || moduleConsumes) event.cancel();
     });

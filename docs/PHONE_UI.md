@@ -51,8 +51,8 @@ The Messages page has a local-only draft composer:
 - Compose calls Preloader showKeyboard() and opens the Android input method.
 - Committed TextInputEvent text is routed to PhoneCore and appended to a 2,048-byte in-memory draft.
 - The draft string is fetched separately from the per-frame state snapshot so Home/other apps do not copy draft text during every frame.
-- Save draft and Android Back close the composer and hide the keyboard.
-- The draft remains in process memory while the phone is open/closed; it is not persisted to disk or delivered to another player.
+- The Done control and Android Back close the composer and hide the keyboard.
+- The draft remains in process memory for the current session; it is not persisted to disk or delivered to another player.
 - Closing the phone through the X, HUD button, hotkey or module disable hides the keyboard if the composer was active.
 
 This is an input/UI foundation only. There is no recipient selection, account service, network queue or message delivery implementation yet.

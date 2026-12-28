@@ -36,15 +36,6 @@ void PhoneModule::onDisable() {
     ephone::phone::Core::instance().close();
 }
 
-void PhoneModule::onFrame() {
-    if (!enabled) {
-        ephone::phone::Core::instance().close();
-        ephone::phone::ui::render();
-        return;
-    }
-    ephone::phone::ui::render();
-}
-
 void PhoneModule::onKeybindEvent(const std::string& key, bool isDown) {
     if (key == "keybind" && isDown && enabled) {
         ephone::phone::Core::instance().toggle();

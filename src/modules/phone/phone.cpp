@@ -12,6 +12,8 @@ constexpr const char* kButtonId = "ephone.Phone.Button";
 PhoneModule::PhoneModule()
     : Module("Ephone", "Open or store the in-game smartphone.") {
     moduleId = "ephone.Phone";
+    masterEnabled = true;
+    enabled = true;
 }
 
 PhoneModule::~PhoneModule() {

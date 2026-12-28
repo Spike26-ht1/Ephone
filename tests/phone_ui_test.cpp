@@ -22,6 +22,13 @@ void submitDrawCommands(std::string_view, std::span<const DrawCommand> commands)
 }
 }
 
+namespace pl::input {
+int g_keyboardShown = 0;
+int g_keyboardHidden = 0;
+void showKeyboard() { ++g_keyboardShown; }
+void hideKeyboard() { ++g_keyboardHidden; }
+}
+
 static bool hasText(const char* needle) {
     for (const auto& command : g_commands) {
         if (command.type == pl::modmenu::DrawCommandType::Text &&
@@ -77,8 +84,38 @@ int main() {
     assert(ephone::phone::ui::handleKey(backUp));
     assert(core.snapshot().app == App::Contacts);
 
-    // The next BACK closes the phone from Home.
     const pl::input::KeyEvent back{.keyCode = 4, .unicodeChar = 0, .isKeyDown = true};
+    assert(ephone::phone::ui::handleKey(back));
+    assert(core.snapshot().app == App::Home);
+
+    // Messages opens an Android keyboard-backed local draft composer.
+    const pl::input::TouchEvent messagesTap{.action = 1, .pointerId = 0, .x = 400.0f, .y = 160.0f};
+    assert(ephone::phone::ui::handleTouch(messagesTap));
+    assert(core.snapshot().app == App::Messages);
+    ephone::phone::ui::render();
+    assert(hasText("No conversations"));
+
+    const pl::input::TouchEvent composeTap{.action = 1, .pointerId = 0, .x = 70.0f, .y = 350.0f};
+    assert(ephone::phone::ui::handleTouch(composeTap));
+    assert(core.snapshot().composerActive);
+    assert(pl::input::g_keyboardShown == 1);
+
+    const pl::input::TextInputEvent committedText{.text = "Meet me in the lobby"};
+    assert(ephone::phone::ui::handleTextInput(committedText));
+    assert(core.snapshot().draft == "Meet me in the lobby");
+    ephone::phone::ui::render();
+    assert(hasText("New message draft"));
+    assert(hasText("Meet me in the lobby"));
+
+    // Back finishes the local draft composer, hides the keyboard, and stays in Messages.
+    assert(ephone::phone::ui::handleKey(back));
+    assert(!core.snapshot().composerActive);
+    assert(core.snapshot().app == App::Messages);
+    assert(pl::input::g_keyboardHidden == 1);
+    ephone::phone::ui::render();
+    assert(hasText("Draft saved locally"));
+
+    // Back returns to Home; the next Back closes the phone.
     assert(ephone::phone::ui::handleKey(back));
     assert(core.snapshot().app == App::Home);
     assert(ephone::phone::ui::handleKey(back));

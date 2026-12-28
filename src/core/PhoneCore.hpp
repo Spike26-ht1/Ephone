@@ -31,7 +31,7 @@ public:
     void close() noexcept;
     void navigate(App app) noexcept;
     bool beginCompose() noexcept;
-    void appendDraft(std::string_view text) noexcept;
+    void appendDraft(std::string_view text);
     void finishCompose() noexcept;
     void clearDraft() noexcept;
     void tick() noexcept;

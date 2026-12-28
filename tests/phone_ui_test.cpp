@@ -107,13 +107,21 @@ int main() {
     assert(hasText("New message draft"));
     assert(hasText("Meet me in the lobby"));
 
-    // Back finishes the local draft composer, hides the keyboard, and stays in Messages.
-    assert(ephone::phone::ui::handleKey(back));
+    // The on-screen Save Draft control stores the text in local process memory.
+    assert(ephone::phone::ui::handleTouch(composeTap));
     assert(!core.snapshot().composerActive);
-    assert(core.snapshot().app == App::Messages);
     assert(pl::input::g_keyboardHidden == 1);
     ephone::phone::ui::render();
     assert(hasText("Draft saved locally"));
+
+    // Reopening the composer and pressing Back also dismisses the keyboard.
+    assert(ephone::phone::ui::handleTouch(composeTap));
+    assert(core.snapshot().composerActive);
+    assert(pl::input::g_keyboardShown == 2);
+    assert(ephone::phone::ui::handleKey(back));
+    assert(!core.snapshot().composerActive);
+    assert(core.snapshot().app == App::Messages);
+    assert(pl::input::g_keyboardHidden == 2);
 
     // Back returns to Home; the next Back closes the phone.
     assert(ephone::phone::ui::handleKey(back));

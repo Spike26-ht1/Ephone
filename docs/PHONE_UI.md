@@ -28,7 +28,7 @@ The mod registers pl::input::registerTouchCallback and registerKeyCallback.
 
 ## Coordinate contract
 
-The renderer uses HudSurfaceSize returned by Preloader. HudOverlay.onSizeChanged() sets this surface to its View width and height; Android touch coordinates are supplied as view-local coordinates. The layout uses these same dimensions for drawing and hit testing.
+The renderer uses HudSurfaceSize returned by Preloader. HudOverlay.onSizeChanged() sets this surface to its View width and height. MinecraftActivity forwards MotionEvent.getX()/getY() into PreloaderInput; the UI uses those coordinates against the HUD surface dimensions. The coordinate mapping is expected to match the Activity content surface, but it must still be confirmed on the LeviLauncher device because view insets and orientation can affect the effective bounds.
 
 ## Test coverage
 

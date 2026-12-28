@@ -33,12 +33,25 @@ int main() {
     assert(phone.snapshot().state == State::Open);
     assert(phone.snapshot().transition == 1.0f);
 
+    assert(phone.beginCompose());
+    phone.appendDraft("A local draft");
+    assert(phone.snapshot().composerActive);
+    assert(phone.snapshot().draft == "A local draft");
+    phone.finishCompose();
+    assert(!phone.snapshot().composerActive);
+    assert(phone.snapshot().draft == "A local draft");
+
     phone.close();
     assert(phone.snapshot().state == State::Closing);
     advanceFrames(phone);
     assert(phone.snapshot().state == State::Hidden);
     assert(phone.snapshot().app == App::Home);
+    assert(!phone.snapshot().composerActive);
+    assert(phone.snapshot().draft == "A local draft");
     assert(!phone.capturesGameInput());
+
+    phone.clearDraft();
+    assert(phone.snapshot().draft.empty());
 
     phone.toggle();
     assert(phone.snapshot().state == State::Opening);

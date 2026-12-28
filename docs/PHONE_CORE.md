@@ -15,7 +15,7 @@ Requests (`open`, `close`, `toggle`, `navigate`) are mutex-protected and can be 
 
 ## Applications
 
-The initial app identifiers are Home, Contacts, Messages, Calls, Social, Gallery, and Settings. They are routing identifiers only; no backend or UI implementation is implied.
+The initial app identifiers are Home, Contacts, Messages, Calls, Social, Gallery, and Settings. They are routing identifiers. Messages has a local-only draft buffer capped at 2,048 bytes; draft contents are held in process memory and are not delivered or persisted.
 
 ## Integration
 

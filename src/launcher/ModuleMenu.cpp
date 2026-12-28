@@ -1,6 +1,7 @@
 #include "ModuleMenu.hpp"
 #include "modules/ModuleRegistry.hpp"
 #include "core/Runtime.hpp"
+#include "core/PhoneCore.hpp"
 #include "config/ConfigManager.hpp"
 #include <pl/ModMenu.hpp>
 #include <algorithm>
@@ -18,7 +19,8 @@ static void onModuleToggle(std::string_view module_id, bool enabled) {
 }
 
 static void onModuleKeybind(std::string_view module_id, std::string_view key, bool isDown) {
-    if (isDown && ModuleRegistry::get().keybindBlocked()) return;
+    if (isDown && (ModuleRegistry::get().keybindBlocked() ||
+        ephone::phone::Core::instance().capturesGameInput())) return;
     auto* mod = ModuleRegistry::get().find(module_id);
     if (!mod) return;
     mod->onKeybindEvent(std::string(key), isDown);
